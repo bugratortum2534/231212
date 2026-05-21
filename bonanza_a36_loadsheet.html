@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beechcraft Bonanza A36 — Weight & Balance</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    color: #1e293b;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 20px; }
+  .header .sub { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: #94a3b8; text-transform: uppercase; }
+  .header h1 { font-size: 26px; font-weight: 900; color: #0f172a; margin-top: 4px; }
+  .header .ref { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 800; color: #0f172a;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .note { font-size: 11px; color: #94a3b8; font-weight: 400; }
+
+  /* Grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* Label + Input */
+  label { font-size: 12px; font-weight: 700; color: #64748b; display: block; margin-bottom: 3px; }
+  input[type=number] {
+    width: 100%; padding: 9px 12px; font-size: 15px;
+    background: #f8fafc; border: 2px solid #e2e8f0;
+    border-radius: 9px; outline: none; font-family: inherit; color: #1e293b;
+    transition: border-color .2s;
+  }
+  input[type=number]:focus { border-color: #0ea5e9; }
+  input.error { border-color: #ef4444; }
+  .err-msg { color: #ef4444; font-size: 12px; margin-top: 6px; }
+
+  /* Toggle buttons */
+  .toggle-group { display: flex; gap: 6px; }
+  .toggle-btn {
+    padding: 6px 18px; font-size: 13px; font-weight: 700;
+    border: none; border-radius: 8px; cursor: pointer;
+    background: #f1f5f9; color: #64748b; transition: .15s;
+  }
+  .toggle-btn.active { background: #0ea5e9; color: #fff; }
+  .units-row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .units-row > div > .unit-label { font-size: 12px; color: #64748b; margin-bottom: 6px; font-weight: 600; }
+
+  /* Fuel summary strip */
+  .fuel-strip {
+    margin-top: 10px; padding: 9px 12px;
+    background: #f8fafc; border-radius: 9px;
+    font-size: 12px; color: #64748b;
+  }
+  .fuel-strip b { color: #0f172a; }
+
+  /* Calculate button */
+  .calc-btn {
+    width: 100%; padding: 15px; font-size: 17px; font-weight: 800;
+    background: #0ea5e9; color: #fff; border: none;
+    border-radius: 13px; cursor: pointer; letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(14,165,233,.4);
+    transition: background .2s;
+  }
+  .calc-btn:hover { background: #0284c7; }
+
+  /* ── Results page ── */
+  #page-result { display: none; }
+
+  .back-btn {
+    background: none; border: none; color: #64748b;
+    font-size: 14px; cursor: pointer; margin-bottom: 10px; padding: 0;
+  }
+
+  /* Banner */
+  .banner {
+    border-radius: 18px; padding: 24px; text-align: center;
+    margin-bottom: 16px; color: #fff;
+  }
+  .banner .icon { font-size: 48px; }
+  .banner .verdict { font-size: 30px; font-weight: 900; letter-spacing: 2px; margin-top: 6px; }
+  .banner .sub-verdict { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .banner.go  { background: #16a34a; box-shadow: 0 8px 32px rgba(22,163,74,.3); }
+  .banner.nogo{ background: #dc2626; box-shadow: 0 8px 32px rgba(220,38,38,.3); }
+
+  /* Condition cards */
+  .cond-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .cond-card {
+    background: #fff; border-radius: 13px;
+    padding: 13px 10px; text-align: center; border: 2px solid #bbf7d0;
+  }
+  .cond-card.nogo { border-color: #fecaca; }
+  .cond-card .cond-label { font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; }
+  .cond-card .cond-wt { font-size: 14px; font-weight: 800; color: #0f172a; margin: 5px 0; }
+  .cond-card .cond-cg { font-size: 11px; color: #64748b; }
+  .cond-card .cond-limits { font-size: 10px; color: #94a3b8; }
+  .cond-badge {
+    margin-top: 7px; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px; display: inline-block;
+  }
+  .cond-badge.ok   { background: #dcfce7; color: #16a34a; }
+  .cond-badge.fail { background: #fee2e2; color: #dc2626; }
+
+  /* SVG graph card */
+  .graph-card { padding: 14px 10px; }
+  .graph-title { font-size: 13px; font-weight: 700; color: #0f172a; text-align: center; margin-bottom: 8px; }
+  .graph-legend { display: flex; justify-content: center; gap: 18px; margin-top: 6px; font-size: 11px; color: #64748b; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  /* Table */
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ref-table th {
+    padding: 6px 8px; text-align: left; color: #64748b;
+    font-weight: 700; border-bottom: 2px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .ref-table td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; }
+  .ref-table td:first-child { font-weight: 600; color: #1e293b; }
+  .ref-table td:nth-child(2) { color: #0ea5e9; font-weight: 700; }
+  .ref-table td:nth-child(3) { color: #64748b; }
+
+  /* Summary rows */
+  .sum-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+  }
+  .sum-row .sum-key { color: #64748b; }
+  .sum-row .sum-val { font-weight: 700; color: #0f172a; text-align: right; }
+  .sum-row .sum-note { font-size: 11px; margin-left: 6px; }
+  .sum-row .sum-note.ok   { color: #94a3b8; }
+  .sum-row .sum-note.warn { color: #ef4444; }
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE 1: INPUT ══════════════════════════════════════════════════════ -->
+<div id="page-input" class="wrap">
+
+  <div class="header">
+    <div class="sub">Beechcraft Bonanza A36 · SN E500</div>
+    <h1>Weight &amp; Balance</h1>
+    <div class="ref">AFM Section VI · E-1 thru E-926</div>
+  </div>
+
+  <!-- Units -->
+  <div class="card">
+    <div class="card-title">⚙️ Units</div>
+    <div class="units-row">
+      <div>
+        <div class="unit-label">Weight</div>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btn-lbs" onclick="setWUnit('lbs')">lbs</button>
+          <button class="toggle-btn"        id="btn-kg"  onclick="setWUnit('kg')">kg</button>
+        </div>
+      </div>
+      <div>
+        <div class="unit-label">Fuel</div>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btn-gal" onclick="setFUnit('gal')">US gal</button>
+          <button class="toggle-btn"        id="btn-l"   onclick="setFUnit('L')">Litres</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Occupants -->
+  <div class="card">
+    <div class="card-title">🧑‍✈️ Occupants <span class="note" id="occ-unit-note">(lbs)</span></div>
+    <div class="grid2">
+      <div><label>Pilot — Front Left · ARM 75"</label><input type="number" id="pilot"   min="0" value="170"></div>
+      <div><label>Co-Pilot — Front Right · ARM 75"</label><input type="number" id="copilot" min="0" value="0"></div>
+      <div><label>Pax 1 — Rear Left · ARM 115"</label><input type="number" id="pax1"    min="0" value="0"></div>
+      <div><label>Pax 2 — Rear Right · ARM 115"</label><input type="number" id="pax2"    min="0" value="0"></div>
+    </div>
+  </div>
+
+  <!-- Baggage -->
+  <div class="card">
+    <div class="card-title">🧳 Baggage <span class="note" id="bag-unit-note">(lbs) · ARM 108" · max 400 lbs</span></div>
+    <input type="number" id="baggage" min="0" value="0">
+    <div class="err-msg" id="bag-err" style="display:none">⚠ Exceeds max baggage load of 400 lbs / 181 kg (AFM 2-9)</div>
+  </div>
+
+  <!-- Fuel -->
+  <div class="card">
+    <div class="card-title">⛽ Fuel <span class="note" id="fuel-unit-note">(US gal) · Leading Edge Tanks · ARM 75" · max 74 US gal</span></div>
+    <div class="grid3">
+      <div><label>Block Fuel</label><input type="number" id="fuel"  min="0" step="0.1" value="0"></div>
+      <div><label>Taxi / Start</label><input type="number" id="taxi"  min="0" step="0.1" value="2"></div>
+      <div><label>Trip Fuel</label><input type="number" id="trip"  min="0" step="0.1" value="0"></div>
+    </div>
+    <div class="err-msg" id="fuel-err" style="display:none">⚠ Exceeds max usable fuel (74 US gal / 280 L)</div>
+    <div class="fuel-strip" id="fuel-strip">
+      Block: <b id="fs-block">0 lbs</b> &nbsp;·&nbsp;
+      Take-Off fuel: <b id="fs-tok">0 lbs</b> &nbsp;·&nbsp;
+      Landing fuel: <b id="fs-ld">0 lbs</b>
+    </div>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Calculate →</button>
+</div>
+
+
+<!-- ══ PAGE 2: RESULTS ════════════════════════════════════════════════════ -->
+<div id="page-result" class="wrap" style="display:none">
+
+  <button class="back-btn" onclick="showPage(1)">← Back</button>
+
+  <!-- Banner -->
+  <div class="banner" id="banner">
+    <div class="icon" id="banner-icon">✅</div>
+    <div class="verdict" id="banner-verdict">LOAD ACCEPTED</div>
+    <div class="sub-verdict" id="banner-sub">Weight and CG within limits</div>
+  </div>
+
+  <!-- Condition Cards -->
+  <div class="cond-grid">
+    <div class="cond-card" id="card-zf">
+      <div class="cond-label">ZERO FUEL</div>
+      <div class="cond-wt"  id="zf-wt">—</div>
+      <div class="cond-cg"  id="zf-cg">CG: —</div>
+      <div class="cond-limits" id="zf-lim">—</div>
+      <div class="cond-badge ok" id="zf-badge">✓ OK</div>
+    </div>
+    <div class="cond-card" id="card-tok">
+      <div class="cond-label">TAKE-OFF</div>
+      <div class="cond-wt"  id="tok-wt">—</div>
+      <div class="cond-cg"  id="tok-cg">CG: —</div>
+      <div class="cond-limits" id="tok-lim">—</div>
+      <div class="cond-badge ok" id="tok-badge">✓ OK</div>
+    </div>
+    <div class="cond-card" id="card-ld">
+      <div class="cond-label">LANDING</div>
+      <div class="cond-wt"  id="ld-wt">—</div>
+      <div class="cond-cg"  id="ld-cg">CG: —</div>
+      <div class="cond-limits" id="ld-lim">—</div>
+      <div class="cond-badge ok" id="ld-badge">✓ OK</div>
+    </div>
+  </div>
+
+  <!-- CG Envelope Graph -->
+  <div class="card graph-card">
+    <div class="graph-title">CG Envelope — Moment Limits vs Weight (AFM 6-11)</div>
+    <svg id="cg-svg" width="100%" viewBox="0 0 320 200"></svg>
+    <div class="graph-legend">
+      <span><span class="legend-dot" id="dot-zf-leg"  style="background:#16a34a"></span>Zero Fuel</span>
+      <span><span class="legend-dot" id="dot-tok-leg" style="background:#16a34a"></span>Take-Off</span>
+      <span><span class="legend-dot" id="dot-ld-leg"  style="background:#16a34a"></span>Landing</span>
+    </div>
+  </div>
+
+  <!-- AFM Reference -->
+  <div class="card">
+    <div class="card-title">AFM Reference Data Used</div>
+    <table class="ref-table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>AFM Reference</th></tr></thead>
+      <tbody>
+        <tr><td>MTOW</td><td>3,600 lbs</td><td>Section II, 2-9</td></tr>
+        <tr><td>Max Ramp Weight</td><td>3,612 lbs</td><td>Section II, 2-9</td></tr>
+        <tr><td>Max Baggage</td><td>400 lbs (ARM 91")</td><td>Section II, 2-9</td></tr>
+        <tr><td>CG Fwd (≤ 3100 lbs)</td><td>74.0" aft of datum</td><td>Section II, 2-10</td></tr>
+        <tr><td>CG Fwd (3600 lbs)</td><td>81.0" aft of datum</td><td>Section II, 2-10</td></tr>
+        <tr><td>CG Aft (all weights)</td><td>87.7" aft of datum</td><td>Section II, 2-10</td></tr>
+        <tr><td>Reference Datum</td><td>83.1" fwd of fwd jack points</td><td>Section II, 2-10</td></tr>
+        <tr><td>Front Seats ARM</td><td>75" (fwd position)</td><td>Section VI, 6-15</td></tr>
+        <tr><td>Rear Seats ARM</td><td>115" (fwd position)</td><td>Section VI, 6-15/16</td></tr>
+        <tr><td>Baggage ARM</td><td>108" (fwd of rear spar)</td><td>Section VI, 6-17</td></tr>
+        <tr><td>Fuel ARM</td><td>75" (Leading Edge Tanks)</td><td>Section VI, 6-18</td></tr>
+        <tr><td>Max Usable Fuel</td><td>74 US gal (optional tanks)</td><td>Section II, 2-12</td></tr>
+        <tr><td>BEW</td><td>2,231 lbs (sample — verify with aircraft W&amp;B record)</td><td>Section VI, 6-13</td></tr>
+        <tr><td>BEW Moment/100</td><td>1,712 (sample)</td><td>Section VI, 6-13</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Load Summary -->
+  <div class="card">
+    <div class="card-title">Load Summary</div>
+    <div id="summary-rows"></div>
+  </div>
+
+</div>
+
+<script>
+// ── AFM CONSTANTS ────────────────────────────────────────────────────────
+const MTOW_LBS     = 3600;
+const MAX_RAMP_LBS = 3612;
+const MAX_BAG_LBS  = 400;
+const BEW_LBS      = 2231;
+const BEW_MOM      = 1712;
+
+const ARMS = { front:75, rear:115, baggage:108, fuel:75 };
+
+const LB_PER_KG = 2.20462;
+const GAL_PER_L = 0.264172;
+
+const FUEL_TBL = [
+  [0,0,0],[5,30,23],[10,60,45],[15,90,68],[20,120,90],
+  [25,150,113],[30,180,135],[35,210,158],[40,240,180],
+  [44,264,198],[50,300,225],[55,330,248],[60,360,270],
+  [65,390,293],[70,420,315],[74,444,333],
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────
+let wUnit = "lbs";
+let fUnit = "gal";
+
+// ── UNIT HELPERS ─────────────────────────────────────────────────────────
+function toLbs(v) { return wUnit === "lbs" ? v : v * LB_PER_KG; }
+function toGal(v) { return fUnit === "gal" ? v : v * GAL_PER_L; }
+function dispWt(lbs) {
+  return wUnit === "lbs"
+    ? lbs.toFixed(1) + " lbs"
+    : (lbs / LB_PER_KG).toFixed(1) + " kg";
+}
+
+function fuelInterp(gal) {
+  const g = Math.max(0, Math.min(74, gal));
+  for (let i = 1; i < FUEL_TBL.length; i++) {
+    if (g <= FUEL_TBL[i][0]) {
+      const r = (g - FUEL_TBL[i-1][0]) / (FUEL_TBL[i][0] - FUEL_TBL[i-1][0]);
+      return {
+        wt:  FUEL_TBL[i-1][1] + r*(FUEL_TBL[i][1]-FUEL_TBL[i-1][1]),
+        mom: FUEL_TBL[i-1][2] + r*(FUEL_TBL[i][2]-FUEL_TBL[i-1][2]),
+      };
+    }
+  }
+  return { wt: FUEL_TBL.at(-1)[1], mom: FUEL_TBL.at(-1)[2] };
+}
+
+function cgFwdLimit(wtLbs) {
+  if (wtLbs <= 3100) return 74.0;
+  if (wtLbs >= 3600) return 81.0;
+  return 74.0 + ((wtLbs - 3100) / 500) * 7.0;
+}
+
+function getArm(mom, wt) { return wt === 0 ? 0 : (mom * 100) / wt; }
+
+function checkOk(wtLbs, mom) {
+  const arm = getArm(mom, wtLbs);
+  return wtLbs <= MTOW_LBS && arm >= cgFwdLimit(wtLbs) && arm <= 87.7;
+}
+
+// ── UNIT SWITCHERS ────────────────────────────────────────────────────────
+function setWUnit(u) {
+  if (u === wUnit) return;
+  const f = u === "lbs" ? LB_PER_KG : 1/LB_PER_KG;
+  ["pilot","copilot","pax1","pax2","baggage"].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = (parseFloat(el.value)||0) === 0 ? 0 : +((parseFloat(el.value)||0)*f).toFixed(1);
+  });
+  wUnit = u;
+  document.getElementById("btn-lbs").classList.toggle("active", u==="lbs");
+  document.getElementById("btn-kg" ).classList.toggle("active", u==="kg");
+  document.getElementById("occ-unit-note").textContent = `(${u})`;
+  document.getElementById("bag-unit-note").textContent =
+    u==="lbs" ? "(lbs) · ARM 108\" · max 400 lbs" : "(kg) · ARM 108\" · max 181 kg";
+  updateFuelStrip();
+}
+
+function setFUnit(u) {
+  if (u === fUnit) return;
+  const f = u === "gal" ? GAL_PER_L : 1/GAL_PER_L;
+  ["fuel","taxi","trip"].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = (parseFloat(el.value)||0) === 0 ? 0 : +((parseFloat(el.value)||0)*f).toFixed(2);
+  });
+  fUnit = u;
+  document.getElementById("btn-gal").classList.toggle("active", u==="gal");
+  document.getElementById("btn-l"  ).classList.toggle("active", u==="L");
+  document.getElementById("fuel-unit-note").textContent =
+    u==="gal"
+      ? "(US gal) · Leading Edge Tanks · ARM 75\" · max 74 US gal"
+      : "(Litres) · Leading Edge Tanks · ARM 75\" · max 280 L";
+  updateFuelStrip();
+}
+
+function updateFuelStrip() {
+  const fuelGal = toGal(parseFloat(document.getElementById("fuel").value)||0);
+  const taxiGal = toGal(parseFloat(document.getElementById("taxi").value)||0);
+  const tripGal = toGal(parseFloat(document.getElementById("trip").value)||0);
+  const tokGal  = Math.max(0, fuelGal - taxiGal);
+  const ldGal   = Math.max(0, tokGal  - tripGal);
+  document.getElementById("fs-block").textContent = dispWt(fuelInterp(fuelGal).wt);
+  document.getElementById("fs-tok"  ).textContent = dispWt(fuelInterp(tokGal ).wt);
+  document.getElementById("fs-ld"   ).textContent = dispWt(fuelInterp(ldGal  ).wt);
+
+  const bagLbs  = toLbs(parseFloat(document.getElementById("baggage").value)||0);
+  document.getElementById("bag-err" ).style.display = bagLbs  > MAX_BAG_LBS ? "" : "none";
+  document.getElementById("fuel-err").style.display = fuelGal > 74          ? "" : "none";
+}
+
+// Live update strip on any input change
+document.querySelectorAll("input[type=number]").forEach(el => {
+  el.addEventListener("input", updateFuelStrip);
+});
+
+// ── SVG HELPERS ───────────────────────────────────────────────────────────
+const SVG_W=320, SVG_H=200, PL=45, PR=15, PT=15, PB=30;
+const A_MIN=68, A_MAX=92, W_MIN=2000, W_MAX=3700;
+function sx(a){ return PL + ((a-A_MIN)/(A_MAX-A_MIN))*(SVG_W-PL-PR); }
+function sy(w){ return PT + (1-(w-W_MIN)/(W_MAX-W_MIN))*(SVG_H-PT-PB); }
+
+function makeSvg(conds) {
+  const svg = document.getElementById("cg-svg");
+  svg.innerHTML = "";
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // Grid
+  [70,74,78,82,86,90].forEach(a => {
+    svg.appendChild(el("line",{x1:sx(a),y1:PT,x2:sx(a),y2:SVG_H-PB,stroke:"#e2e8f0","stroke-width":"1"}));
+    svg.appendChild(el("text",{x:sx(a),y:SVG_H-5,"text-anchor":"middle","font-size":"9",fill:"#94a3b8"},a+'"'));
+  });
+  [2100,2500,3000,3600].forEach(w => {
+    svg.appendChild(el("line",{x1:PL,y1:sy(w),x2:SVG_W-PR,y2:sy(w),stroke:"#e2e8f0","stroke-width":"1"}));
+    svg.appendChild(el("text",{x:PL-4,y:sy(w)+4,"text-anchor":"end","font-size":"8",fill:"#94a3b8"},w));
+  });
+
+  // Envelope polygon
+  const fwdPts = [[sx(74.0),sy(2100)],[sx(74.0),sy(3100)],[sx(81.0),sy(3600)]];
+  const aftPts = [[sx(87.7),sy(2100)],[sx(87.7),sy(3600)]];
+  const poly = [...fwdPts,...[...aftPts].reverse()].map(p=>p.join(",")).join(" ");
+  svg.appendChild(el("polygon",{points:poly,fill:"#dbeafe","fill-opacity":"0.65"}));
+  svg.appendChild(el("polyline",{points:fwdPts.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#2563eb","stroke-width":"2"}));
+  svg.appendChild(el("polyline",{points:aftPts.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#2563eb","stroke-width":"2"}));
+  svg.appendChild(el("line",{x1:sx(74.0),y1:sy(2100),x2:sx(87.7),y2:sy(2100),stroke:"#2563eb","stroke-width":"2"}));
+
+  // Axis labels
+  svg.appendChild(el("text",{x:PL+(SVG_W-PL-PR)/2,y:SVG_H,"text-anchor":"middle","font-size":"9",fill:"#64748b"},"Center of Gravity — inches aft of datum"));
+  const yl = el("text",{x:12,y:PT+(SVG_H-PT-PB)/2,"text-anchor":"middle","font-size":"9",fill:"#64748b",transform:`rotate(-90,12,${PT+(SVG_H-PT-PB)/2})`},"lbs");
+  svg.appendChild(yl);
+
+  // Condition dots
+  const colors = ["#60a5fa","#f59e0b","#a78bfa"];
+  const legIds = ["dot-zf-leg","dot-tok-leg","dot-ld-leg"];
+  conds.forEach((c,i) => {
+    const ok = checkOk(c.wtLbs, c.mom);
+    const col = ok ? "#16a34a" : "#dc2626";
+    const cx = sx(getArm(c.mom, c.wtLbs));
+    const cy = sy(c.wtLbs);
+    svg.appendChild(el("circle",{cx,cy,r:7,fill:col,opacity:"0.9"}));
+    svg.appendChild(el("text",{x:cx,y:cy-11,"text-anchor":"middle","font-size":"9",fill:"#0f172a","font-weight":"700"},c.short));
+    document.getElementById(legIds[i]).style.background = col;
+  });
+}
+
+// ── CALCULATE ────────────────────────────────────────────────────────────
+function calculate() {
+  const pilotLbs   = toLbs(parseFloat(document.getElementById("pilot"  ).value)||0);
+  const copilotLbs = toLbs(parseFloat(document.getElementById("copilot").value)||0);
+  const pax1Lbs    = toLbs(parseFloat(document.getElementById("pax1"   ).value)||0);
+  const pax2Lbs    = toLbs(parseFloat(document.getElementById("pax2"   ).value)||0);
+  const bagLbs     = toLbs(parseFloat(document.getElementById("baggage").value)||0);
+  const fuelGal    = toGal(parseFloat(document.getElementById("fuel"   ).value)||0);
+  const taxiGal    = toGal(parseFloat(document.getElementById("taxi"   ).value)||0);
+  const tripGal    = toGal(parseFloat(document.getElementById("trip"   ).value)||0);
+
+  const momFront = ((pilotLbs+copilotLbs) * ARMS.front)   / 100;
+  const momRear  = ((pax1Lbs+pax2Lbs)    * ARMS.rear)    / 100;
+  const momBag   = (bagLbs               * ARMS.baggage) / 100;
+  const fuelD    = fuelInterp(fuelGal);
+  const taxiD    = fuelInterp(taxiGal);
+  const tripD    = fuelInterp(tripGal);
+
+  const zfWt  = BEW_LBS + pilotLbs + copilotLbs + pax1Lbs + pax2Lbs + bagLbs;
+  const zfMom = BEW_MOM + momFront + momRear + momBag;
+  const rampWt  = zfWt  + fuelD.wt;  const rampMom = zfMom + fuelD.mom;
+  const tokWt   = rampWt - taxiD.wt; const tokMom  = rampMom - taxiD.mom;
+  const ldWt    = tokWt  - tripD.wt; const ldMom   = tokMom  - tripD.mom;
+
+  const conds = [
+    { short:"ZF", label:"Zero Fuel", wtLbs:zfWt,  mom:zfMom,  idPfx:"zf"  },
+    { short:"TO", label:"Take-Off",  wtLbs:tokWt, mom:tokMom, idPfx:"tok" },
+    { short:"LD", label:"Landing",   wtLbs:ldWt,  mom:ldMom,  idPfx:"ld"  },
+  ];
+
+  const bagOk = bagLbs <= MAX_BAG_LBS;
+  const allGo = conds.every(c => checkOk(c.wtLbs, c.mom)) && bagOk;
+
+  // Banner
+  const banner = document.getElementById("banner");
+  banner.className = "banner " + (allGo ? "go" : "nogo");
+  document.getElementById("banner-icon"   ).textContent = allGo ? "✅" : "❌";
+  document.getElementById("banner-verdict").textContent = allGo ? "LOAD ACCEPTED" : "LOAD REJECTED";
+  document.getElementById("banner-sub"    ).textContent = allGo
+    ? "Weight and CG within limits"
+    : "One or more limits exceeded — review below";
+
+  // Condition cards
+  conds.forEach(c => {
+    const ok  = checkOk(c.wtLbs, c.mom);
+    const arm = getArm(c.mom, c.wtLbs);
+    const fwd = cgFwdLimit(c.wtLbs);
+    document.getElementById(c.idPfx+"-wt"  ).textContent = dispWt(c.wtLbs);
+    document.getElementById(c.idPfx+"-cg"  ).textContent = "CG: " + arm.toFixed(2) + '"';
+    document.getElementById(c.idPfx+"-lim" ).textContent = "Fwd: "+fwd.toFixed(1)+'" / Aft: 87.7"';
+    const badge = document.getElementById(c.idPfx+"-badge");
+    badge.textContent = ok ? "✓ OK" : "✗ LIMIT";
+    badge.className   = "cond-badge " + (ok ? "ok" : "fail");
+    const card = document.getElementById("card-"+c.idPfx);
+    card.className = "cond-card" + (ok ? "" : " nogo");
+  });
+
+  // Graph
+  makeSvg(conds);
+
+  // Summary
+  const rows = [
+    ["Pilot + Co-Pilot",  dispWt(pilotLbs+copilotLbs), `ARM ${ARMS.front}"`, false],
+    ["Passengers",        dispWt(pax1Lbs+pax2Lbs),     `ARM ${ARMS.rear}"`,  false],
+    ["Baggage",           dispWt(bagLbs),               `ARM ${ARMS.baggage}"`, !bagOk],
+    ["Block Fuel",        fuelGal.toFixed(1)+" gal = "+dispWt(fuelD.wt), `ARM ${ARMS.fuel}"`, false],
+    ["Ramp Weight",       dispWt(rampWt)+(wUnit==="lbs"?"":` (${rampWt.toFixed(0)} lbs)`), rampWt>MAX_RAMP_LBS?"⚠ EXCEEDS MAX RAMP":"≤ Max Ramp ✓", rampWt>MAX_RAMP_LBS],
+    ["Take-Off Weight",   dispWt(tokWt) +(wUnit==="lbs"?"":` (${tokWt.toFixed(0)} lbs)`),  tokWt >MTOW_LBS    ?"⚠ EXCEEDS MTOW"    :"≤ MTOW ✓",     tokWt>MTOW_LBS],
+  ];
+  const sumDiv = document.getElementById("summary-rows");
+  sumDiv.innerHTML = rows.map(([k,v,note,warn])=>`
+    <div class="sum-row">
+      <span class="sum-key">${k}</span>
+      <span><b class="sum-val">${v}</b>
+      <span class="sum-note ${warn?"warn":"ok"}">${note}</span></span>
+    </div>`).join("");
+
+  showPage(2);
+}
+
+function showPage(n) {
+  document.getElementById("page-input" ).style.display = n===1 ? "block" : "none";
+  document.getElementById("page-result").style.display = n===2 ? "block" : "none";
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
